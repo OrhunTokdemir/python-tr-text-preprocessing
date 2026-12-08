@@ -15,7 +15,7 @@ import pandas as pd
 from datasketch import MinHash, MinHashLSH
 from tqdm.auto import tqdm
 
-from trprep.config import DedupConfig
+from tr_text_preprocessing.config import DedupConfig
 
 
 class UnionFind:

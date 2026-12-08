@@ -3,7 +3,7 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "trprep"
+name = "tr-text-preprocessing"
 version = "0.1.0"
 description = "Turkish NLP preprocessing pipeline for scraped (weakly labeled) social media text"
 readme = "README.md"
@@ -24,13 +24,13 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.5"]
 
 [project.scripts]
-trprep = "trprep.cli:main"
+tr-text-preprocess = "tr_text_preprocessing.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-trprep = ["resources/*.txt"]
+tr_text_preprocessing = ["resources/*.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

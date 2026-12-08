@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pandas as pd
 
-from trprep.config import FilterConfig
-from trprep.text.normalize import SPECIAL_TOKENS, is_only_tokens, tokenize
+from tr_text_preprocessing.config import FilterConfig
+from tr_text_preprocessing.text.normalize import SPECIAL_TOKENS, is_only_tokens, tokenize
 
 
 def count_words(text: str) -> int:

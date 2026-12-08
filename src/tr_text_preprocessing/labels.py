@@ -6,7 +6,7 @@ import re
 
 import pandas as pd
 
-from trprep.config import LabelConfig
+from tr_text_preprocessing.config import LabelConfig
 
 
 def _slug(name: str) -> str:

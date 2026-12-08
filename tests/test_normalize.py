@@ -1,6 +1,6 @@
 import pytest
 
-from trprep.text.normalize import (
+from tr_text_preprocessing.text.normalize import (
     NormalizeConfig,
     handle_emoji,
     is_only_tokens,
@@ -9,7 +9,7 @@ from trprep.text.normalize import (
     remove_punctuation,
     squeeze_punctuation,
 )
-from trprep.text.turkish import tr_lower, tr_upper
+from tr_text_preprocessing.text.turkish import tr_lower, tr_upper
 
 
 @pytest.mark.parametrize("src,expected", [

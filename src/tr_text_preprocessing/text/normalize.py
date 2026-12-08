@@ -14,7 +14,7 @@ from dataclasses import dataclass, field
 import emoji as emoji_lib
 import ftfy
 
-from trprep.text.turkish import slang_map, stopwords, tr_lower
+from tr_text_preprocessing.text.turkish import slang_map, stopwords, tr_lower
 
 # ---------------------------------------------------------------- tokens
 URL_TOKEN = "<url>"

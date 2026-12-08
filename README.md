@@ -1,4 +1,4 @@
-# trprep: Turkish NLP preprocessing
+# python-tr-text-preprocessing
 
 Preprocessing pipeline for scraped Turkish text: Unicode fixing, Turkish-aware normalization,
 filtering, exact and near-duplicate removal (MinHash LSH), weak labels, stratified
@@ -13,11 +13,11 @@ python -m venv .venv
 ## Usage
 ```bash
 # look at an input
-trprep inspect "data/nlp-weak labeled/tr_offensive_raw.csv"
+tr-text-preprocess inspect "data/nlp-weak labeled/tr_offensive_raw.csv"
 
 # full pipeline (file or folder; csv, tsv, txt, json, jsonl, parquet, xlsx)
-trprep run -i "data/nlp-weak labeled/tr_offensive_raw.csv" -c config/default.yaml
-trprep run -i data/ -o out -n all_sources -f csv parquet   # several formats
+tr-text-preprocess run -i "data/nlp-weak labeled/tr_offensive_raw.csv" -c config/default.yaml
+tr-text-preprocess run -i data/ -o out -n all_sources -f csv parquet   # several formats
 ```
 
 Outputs in `out/<name>/`: `train|val|test.csv`, `full_clean.csv`, `dropped.csv`

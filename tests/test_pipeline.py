@@ -1,8 +1,8 @@
 import json
 
-from trprep.config import Config
-from trprep.io.readers import read_any
-from trprep.pipeline import run
+from tr_text_preprocessing.config import Config
+from tr_text_preprocessing.io.readers import read_any
+from tr_text_preprocessing.pipeline import run
 
 CSV = (
     "﻿row,source,text,created_at,lang,like_count,sample_group,matched_categories\r\n"

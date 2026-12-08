@@ -1,4 +1,4 @@
-"""Command line interface: ``trprep run`` / ``trprep inspect``."""
+"""Command line interface: ``tr-text-preprocess run`` / ``tr-text-preprocess inspect``."""
 
 from __future__ import annotations
 
@@ -6,14 +6,14 @@ import argparse
 import logging
 import sys
 
-from trprep import __version__
-from trprep.config import load_config
-from trprep.io.readers import read_path
-from trprep.report import summary_lines
+from tr_text_preprocessing import __version__
+from tr_text_preprocessing.config import load_config
+from tr_text_preprocessing.io.readers import read_path
+from tr_text_preprocessing.report import summary_lines
 
 
 def _cmd_run(args: argparse.Namespace) -> int:
-    from trprep.pipeline import run
+    from tr_text_preprocessing.pipeline import run
 
     cfg = load_config(args.config)
     if args.format:
@@ -42,8 +42,9 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="trprep", description="Turkish NLP preprocessing pipeline")
-    p.add_argument("--version", action="version", version=f"trprep {__version__}")
+    p = argparse.ArgumentParser(prog="tr-text-preprocess",
+                                description="Turkish text (NLP) preprocessing pipeline")
+    p.add_argument("--version", action="version", version=f"tr-text-preprocess {__version__}")
     p.add_argument("-v", "--verbose", action="store_true")
     sub = p.add_subparsers(dest="command", required=True)
 

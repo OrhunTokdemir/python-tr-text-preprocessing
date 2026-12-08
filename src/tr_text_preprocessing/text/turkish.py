@@ -24,7 +24,8 @@ def tr_upper(text: str) -> str:
 
 
 def _read_resource(name: str) -> list[str]:
-    raw = resources.files("trprep.resources").joinpath(name).read_text(encoding="utf-8")
+    res = resources.files("tr_text_preprocessing.resources").joinpath(name)
+    raw = res.read_text(encoding="utf-8")
     return [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.startswith("#")]
 
 

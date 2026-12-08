@@ -3,11 +3,12 @@
 Guidance for AI coding agents (Claude Code, Codex, Cursor, …) working in this repository.
 
 ## Project
-`trprep` is a Python preprocessing pipeline that turns scraped Turkish social-media text
-(Twitter/X, Ekşi Sözlük) into clean, deduplicated, weakly labeled train/val/test sets for
+`python-tr-text-preprocessing` (pip package `tr-text-preprocessing`, import name
+`tr_text_preprocessing`, CLI `tr-text-preprocess`) is a Python preprocessing pipeline that
+turns scraped Turkish social-media text (Twitter/X, Ekşi Sözlük) into clean, deduplicated, weakly labeled train/val/test sets for
 NLP/ML (offensive-language detection).
 
-Pipeline order (`src/trprep/pipeline.py`):
+Pipeline order (`src/tr_text_preprocessing/pipeline.py`):
 `read -> normalize -> filter -> labels -> dedup -> metadata -> split -> write + report`
 
 ## Hard rules (non-negotiable)
@@ -25,8 +26,8 @@ Pipeline order (`src/trprep/pipeline.py`):
 ## Layout
 ```
 config/default.yaml        all pipeline options, documented
-src/trprep/
-  cli.py                   `trprep run` / `trprep inspect`
+src/tr_text_preprocessing/
+  cli.py                   `tr-text-preprocess run` / `tr-text-preprocess inspect`
   config.py                YAML -> dataclasses (unknown keys raise)
   pipeline.py              orchestration, report, writing
   io/readers.py            csv/tsv/txt/json/jsonl/parquet/xlsx readers (all return str columns)
@@ -51,8 +52,8 @@ python -m venv .venv
 .venv/bin/pip install -e '.[dev]'
 .venv/bin/pytest -q                       # tests
 .venv/bin/ruff check src tests            # lint
-.venv/bin/trprep inspect "data/nlp-weak labeled/tr_offensive_raw.csv"
-.venv/bin/trprep run -i "data/nlp-weak labeled/tr_offensive_raw.csv" -c config/default.yaml
+.venv/bin/tr-text-preprocess inspect "data/nlp-weak labeled/tr_offensive_raw.csv"
+.venv/bin/tr-text-preprocess run -i "data/nlp-weak labeled/tr_offensive_raw.csv" -c config/default.yaml
 ```
 
 ## Data notes

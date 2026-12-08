@@ -1,5 +1,5 @@
-# trprep default configuration. Every key is optional; omitted keys use code defaults.
-# Run: trprep run -i "data/nlp-weak labeled/tr_offensive_raw.csv" -c config/default.yaml
+# tr-text-preprocessing default configuration. Every key is optional; omitted keys use code defaults.
+# Run: tr-text-preprocess run -i "data/nlp-weak labeled/tr_offensive_raw.csv" -c config/default.yaml
 
 input:
   text_column: text          # column holding the raw text

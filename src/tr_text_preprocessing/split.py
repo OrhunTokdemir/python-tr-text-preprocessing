@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from trprep.config import SplitConfig
+from tr_text_preprocessing.config import SplitConfig
 
 
 def split_frame(df: pd.DataFrame, cfg: SplitConfig, group_col: str | None = "dup_cluster_id"

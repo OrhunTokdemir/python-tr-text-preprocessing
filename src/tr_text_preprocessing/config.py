@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-from trprep.text.normalize import NormalizeConfig
+from tr_text_preprocessing.text.normalize import NormalizeConfig
 
 
 @dataclass

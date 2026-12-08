@@ -13,16 +13,16 @@ from typing import Any
 
 import pandas as pd
 
-from trprep.clean import apply_filters
-from trprep.config import Config, dump_config
-from trprep.dedup import deduplicate
-from trprep.io.readers import list_inputs, read_path
-from trprep.io.writers import write_frame
-from trprep.labels import add_labels
-from trprep.metadata import apply_metadata
-from trprep.report import describe_frame, write_report
-from trprep.split import split_frame
-from trprep.text.normalize import normalize_text
+from tr_text_preprocessing.clean import apply_filters
+from tr_text_preprocessing.config import Config, dump_config
+from tr_text_preprocessing.dedup import deduplicate
+from tr_text_preprocessing.io.readers import list_inputs, read_path
+from tr_text_preprocessing.io.writers import write_frame
+from tr_text_preprocessing.labels import add_labels
+from tr_text_preprocessing.metadata import apply_metadata
+from tr_text_preprocessing.report import describe_frame, write_report
+from tr_text_preprocessing.split import split_frame
+from tr_text_preprocessing.text.normalize import normalize_text
 
 log = logging.getLogger(__name__)
 

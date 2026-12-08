@@ -1,9 +1,9 @@
 import pandas as pd
 
-from trprep.config import DedupConfig, LabelConfig, SplitConfig
-from trprep.dedup import deduplicate
-from trprep.labels import add_labels
-from trprep.split import split_frame
+from tr_text_preprocessing.config import DedupConfig, LabelConfig, SplitConfig
+from tr_text_preprocessing.dedup import deduplicate
+from tr_text_preprocessing.labels import add_labels
+from tr_text_preprocessing.split import split_frame
 
 BASE = "bugün hava çok güzel dışarı çıkıp yürüyüş yapmak lazım bence herkes çıksın"
 

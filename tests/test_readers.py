@@ -3,7 +3,7 @@ import json
 import pandas as pd
 import pytest
 
-from trprep.io.readers import read_any, read_path
+from tr_text_preprocessing.io.readers import read_any, read_path
 
 
 def test_csv_bom_and_blank_lines(tmp_path):
