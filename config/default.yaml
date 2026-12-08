@@ -1,0 +1,96 @@
+# trprep default configuration. Every key is optional; omitted keys use code defaults.
+# Run: trprep run -i "data/nlp-weak labeled/tr_offensive_raw.csv" -c config/default.yaml
+
+input:
+  text_column: text          # column holding the raw text
+  encoding: null             # null = auto (utf-8-sig, utf-8, cp1254, iso-8859-9, latin-1)
+  delimiter: null            # null = sniff (, ; TAB |)
+  sheet: 0                   # excel sheet index/name, null = all sheets
+  records_key: null          # json: key that holds the list of records
+
+normalize:
+  fix_unicode: true          # ftfy + NFC + invisible/control chars
+  unescape_html: true
+  placeholders:              # anonymizer placeholders (case-insensitive; @/# before [..] absorbed)
+    # revised scraper versions
+    "[USER]": "<user>"
+    "[URL]": "<url>"
+    "[HASHTAG]": "<hashtag>"
+    # older scraper versions
+    "@username": "<user>"    # real mentions: stay <user> so the model sees a targeted person
+    "#username": "<mask>"    # old scraper bug: ordinary words (e.g. "naber") became #username
+  emails: true               # -> <email>
+  urls: true                 # -> <url>
+  phones: true               # -> <phone>
+  mentions: true             # @x -> <user>
+  entry_refs: true           # eksi entry refs "(bkz: #187537743)" -> <entry>
+  hashtags: token            # token (-> <hashtag>) | strip (#abc -> abc) | keep
+  emoji: keep                # keep | demojize | remove
+  emoji_language: en
+  lowercase: true            # Turkish-aware: I -> ı, İ -> i
+  elongation_max: 2          # çoooook -> çook ; 0 disables
+  punct_repeat_max: 2        # !!!!! -> !! ; 0 disables
+  slang: true                # slm -> selam, aq -> amk ... (resources/slang_tr.txt)
+  slang_path: null           # custom map file (variant=canonical per line)
+  remove_punctuation: false  # classic/TF-IDF style
+  numbers: false             # 123 -> <num>
+  stopwords: false           # remove Turkish stopwords (classic models only)
+  extra_stopwords: []
+
+filter:
+  enabled: true
+  drop_only_tokens: true     # drop "<user> <url> 😂" style rows
+  min_words: 1
+  max_chars: 2000
+  too_long: truncate         # truncate | drop
+  lang_column: lang
+  keep_langs: [tr]
+  keep_missing_lang: true    # eksisozluk rows have no lang -> keep
+
+dedup:
+  exact: true
+  near: true                 # MinHash LSH
+  threshold: 0.85            # estimated Jaccard over character shingles
+  num_perm: 128
+  shingle_size: 5
+  conflict_policy: keep_positive   # keep_positive | drop
+  save_dropped: true         # write dropped.* with drop_reason for inspection
+
+labels:
+  enabled: true
+  # 1) preferred (revised scraper): weak TCK label. Rows where it is empty fall back to 2).
+  tck_column: weak_tck_label
+  tck_negative_values: [yok]              # -> label 0
+  tck_untargeted_values: [hedefsiz_kufur]
+  untargeted_is_offensive: true           # hedefsiz_kufur -> label 1 (targeted = 0); false -> 0
+  tck_label_column: label_tck             # multiclass copy of weak_tck_label
+  targeted_column: targeted               # 1 = TCK offence, 0 = untargeted, empty = not offensive
+  tck_label_source: weak_tck
+  # 2) fallback (older scraper versions)
+  source_column: sample_group
+  positive_values: [offensive_candidate]
+  label_column: label
+  categories_column: matched_categories
+  categories_sep: "|"
+  categories: null           # null = auto-detect
+  category_prefix: cat_
+  label_source: weak_lexicon
+
+metadata:
+  datetime_columns: [created_at]
+  naive_timezone: Europe/Istanbul
+  numeric_columns: [like_count, repost_count, reply_count, quote_count, view_count, favorite_count]
+  keep_columns: null         # null = keep all
+  drop_columns: []
+
+split:
+  enabled: true
+  train: 0.8
+  val: 0.1
+  test: 0.1
+  stratify: [label, source]
+  seed: 42
+
+output:
+  formats: [csv]             # csv | parquet | jsonl (several allowed; CLI -f overrides)
+  write_full: true

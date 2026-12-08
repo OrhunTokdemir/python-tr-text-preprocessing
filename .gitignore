@@ -1,0 +1,99 @@
+# =========================================================
+# Data & outputs: ignore every file, keep folder structure
+# (folders are kept via .gitkeep files)
+# =========================================================
+data/**
+!data/**/
+!data/**/.gitkeep
+
+out/**
+!out/**/
+!out/**/.gitkeep
+
+# =========================================================
+# Secrets: never commit
+# =========================================================
+.env
+.env.*
+!.env.example
+*.env
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.secret
+*.secrets
+secrets/
+secrets.*
+secret.*
+credentials*.json
+service-account*.json
+*-credentials.json
+.netrc
+.pypirc
+*.kdbx
+id_rsa*
+id_ed25519*
+
+# =========================================================
+# Python
+# =========================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+*.egg
+build/
+dist/
+pip-wheel-metadata/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# =========================================================
+# ML artefacts / experiment tracking
+# =========================================================
+*.pkl
+*.pickle
+*.joblib
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+wandb/
+mlruns/
+lightning_logs/
+logs/
+*.log
+.cache/
+
+# =========================================================
+# Editors / OS
+# =========================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Local Claude settings
+.claude/settings.local.json
