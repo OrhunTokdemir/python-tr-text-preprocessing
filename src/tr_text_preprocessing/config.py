@@ -129,6 +129,13 @@ def load_config(path: str | Path | None = None) -> Config:
         return _build(Config, yaml.safe_load(fh) or {})
 
 
+def config_to_yaml(cfg: Config) -> str:
+    return yaml.safe_dump(cfg.to_dict(), allow_unicode=True, sort_keys=False)
+
+
+def config_from_yaml(text: str) -> Config:
+    return _build(Config, yaml.safe_load(text) or {})
+
+
 def dump_config(cfg: Config, path: str | Path) -> None:
-    with open(path, "w", encoding="utf-8") as fh:
-        yaml.safe_dump(cfg.to_dict(), fh, allow_unicode=True, sort_keys=False)
+    Path(path).write_text(config_to_yaml(cfg), encoding="utf-8")

@@ -51,3 +51,14 @@ def test_csv_multiline_roundtrip_and_parquet_option(tmp_path):
     assert "satır bir\nsatır iki" in back.loc[0, "text_raw"]
     assert back["label"].tolist() == ["0", "1"]
     assert (res.out_dir / "full_clean.parquet").exists()
+
+
+def test_on_step_callback(tmp_path):
+    src = tmp_path / "raw.csv"
+    src.write_text(CSV, encoding="utf-8")
+    seen = []
+    cfg = Config()
+    cfg.split.enabled = False
+    run(src, tmp_path / "out", cfg, show_progress=False,
+        on_step=lambda name, info: seen.append(name))
+    assert seen == ["read", "normalize", "filter", "labels", "dedup", "metadata", "write"]

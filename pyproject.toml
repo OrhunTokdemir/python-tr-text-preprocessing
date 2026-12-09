@@ -21,7 +21,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5"]
+ui = ["streamlit>=1.40"]
+dev = ["pytest>=8", "ruff>=0.5", "streamlit>=1.40"]
 
 [project.scripts]
 tr-text-preprocess = "tr_text_preprocessing.cli:main"
@@ -30,7 +31,7 @@ tr-text-preprocess = "tr_text_preprocessing.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-tr_text_preprocessing = ["resources/*.txt"]
+tr_text_preprocessing = ["resources/*.txt", "ui/*.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

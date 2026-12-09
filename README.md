@@ -34,6 +34,28 @@ Default format is **CSV** (UTF-8 with BOM, Excel friendly); choose others with `
 | `cat_*` | multi-hot from `matched_categories` |
 | `label_source` | `weak_tck` or `weak_lexicon` |
 
+## UI
+A local web UI (Streamlit) for running the pipeline, trying normalization live, exploring
+results and saving configs:
+```bash
+.venv/bin/pip install -e '.[ui]'
+tr-text-preprocess ui              # opens http://127.0.0.1:8501
+tr-text-preprocess ui --port 8600 --no-browser
+```
+- **Sidebar:** every config option, starting from `config/*.yaml`.
+- **▶ Run:** pick a file/folder under `data/` (or upload into `data/uploads/`), preview it,
+  run with live step progress.
+- **🧪 Playground:** type text and see the normalized output with highlighted tokens; random
+  raw → clean samples from an input.
+- **📊 Results:** any `out/<run>/`: metrics, rows per step, label / TCK / targeted / category /
+  source counts per split, before/after table with filters and search, dropped rows by
+  reason, duplicate clusters, file downloads.
+- **⚙️ Config:** YAML of the current settings; download or save as `config/<name>.yaml`
+  (usable with `run -c`).
+
+The UI listens on 127.0.0.1 only and Streamlit telemetry is off (`.streamlit/config.toml`),
+so the data stays on your machine.
+
 ### Normalization (default)
 | Step | Example |
 |---|---|

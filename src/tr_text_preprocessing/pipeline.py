@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,8 @@ from tr_text_preprocessing.text.normalize import normalize_text
 
 log = logging.getLogger(__name__)
 
+StepCallback = Callable[[str, dict], None]
+
 
 @dataclass
 class PipelineResult:
@@ -41,9 +44,19 @@ def _step(report: dict, name: str, before: int, after: int, **extra: Any) -> Non
     log.info("%-12s %7d -> %7d", name, before, after)
 
 
-def process_frame(df: pd.DataFrame, cfg: Config, show_progress: bool = True) -> PipelineResult:
-    """Run every in-memory step on an already loaded frame."""
+def process_frame(df: pd.DataFrame, cfg: Config, show_progress: bool = True,
+                  on_step: StepCallback | None = None) -> PipelineResult:
+    """Run every in-memory step on an already loaded frame.
+
+    ``on_step(name, info)`` is called after each step (e.g. for UI progress).
+    """
     report: dict[str, Any] = {"steps": []}
+
+    def step(name: str, before: int, after: int, **extra: Any) -> None:
+        _step(report, name, before, after, **extra)
+        if on_step is not None:
+            on_step(name, report["steps"][-1])
+
     text_col = cfg.input.text_column
     if text_col not in df.columns:
         raise KeyError(f"text column {text_col!r} not found; columns: {list(df.columns)}")
@@ -52,20 +65,20 @@ def process_frame(df: pd.DataFrame, cfg: Config, show_progress: bool = True) -> 
     # normalize
     df = df.rename(columns={text_col: "text_raw"}) if text_col != "text_raw" else df.copy()
     df["text_clean"] = df["text_raw"].map(lambda t: normalize_text(t, cfg.normalize))
-    _step(report, "normalize", len(df), len(df))
+    step("normalize", len(df), len(df))
 
     # filter
     if cfg.filter.enabled:
         n = len(df)
         df, dropped, counts = apply_filters(df, cfg.filter)
         dropped_parts.append(dropped.assign(drop_stage="filter"))
-        _step(report, "filter", n, len(df), reasons=counts)
+        step("filter", n, len(df), reasons=counts)
 
     # labels (before dedup so conflicts can be resolved)
     if cfg.labels.enabled:
         df, info = add_labels(df, cfg.labels)
         report["labels"] = info
-        _step(report, "labels", len(df), len(df))
+        step("labels", len(df), len(df))
     label_col = cfg.labels.label_column if cfg.labels.label_column in df.columns else None
 
     # dedup
@@ -74,11 +87,11 @@ def process_frame(df: pd.DataFrame, cfg: Config, show_progress: bool = True) -> 
         df, dropped, stats = deduplicate(df, cfg.dedup, label_col=label_col,
                                          show_progress=show_progress)
         dropped_parts.append(dropped.assign(drop_stage="dedup"))
-        _step(report, "dedup", n, len(df), **stats)
+        step("dedup", n, len(df), **stats)
 
     # metadata
     df = apply_metadata(df, cfg.metadata)
-    _step(report, "metadata", len(df), len(df))
+    step("metadata", len(df), len(df))
     df = df.reset_index(drop=True)
 
     splits: dict[str, pd.DataFrame] = {}
@@ -111,7 +124,8 @@ def _stringify_objects(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def run(input_path: str | Path, out_root: str | Path, cfg: Config,
-        name: str | None = None, show_progress: bool = True) -> PipelineResult:
+        name: str | None = None, show_progress: bool = True,
+        on_step: StepCallback | None = None) -> PipelineResult:
     """Read input (file or folder), process, write results under ``out_root/<name>/``."""
     t0 = time.perf_counter()
     input_path = Path(input_path)
@@ -119,7 +133,10 @@ def run(input_path: str | Path, out_root: str | Path, cfg: Config,
     raw = read_path(input_path, text_column=cfg.input.text_column, encoding=cfg.input.encoding,
                     delimiter=cfg.input.delimiter, sheet=cfg.input.sheet,
                     records_key=cfg.input.records_key)
-    result = process_frame(raw, cfg, show_progress=show_progress)
+    if on_step is not None:
+        on_step("read", {"step": "read", "rows_in": len(raw), "rows_out": len(raw),
+                         "files": [str(f) for f in files]})
+    result = process_frame(raw, cfg, show_progress=show_progress, on_step=on_step)
     result.report = {
         "input": str(input_path),
         "input_files": [str(f) for f in files],
@@ -143,5 +160,7 @@ def run(input_path: str | Path, out_root: str | Path, cfg: Config,
     result.report["outputs"] = written
     result.report["seconds"] = round(time.perf_counter() - t0, 2)
     write_report(result.report, out_dir / "report.json")
+    if on_step is not None:
+        on_step("write", {"step": "write", "outputs": written, "out_dir": str(out_dir)})
     result.out_dir = out_dir
     return result

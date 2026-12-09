@@ -22,6 +22,9 @@ Pipeline order (`src/tr_text_preprocessing/pipeline.py`):
 3. **Data:** never commit anything inside `data/` or `out/` (only `.gitkeep` files are
    tracked). Never modify raw files in `data/` in place; all output goes to `out/`.
 4. Don't add network calls or upload data to external services.
+5. **UI:** the Streamlit app must bind to `127.0.0.1` only and keep telemetry off
+   (`.streamlit/config.toml` + flags in `cli._cmd_ui`). Never publish or share its data.
+   Keep pipeline logic out of `ui/app.py`; put testable logic in `ui/helpers.py` or the core.
 
 ## Layout
 ```
@@ -41,6 +44,8 @@ src/tr_text_preprocessing/
   metadata.py              datetime -> UTC, counts -> Int64, column selection
   split.py                 stratified, group-aware split
   report.py                report.json content + console summary
+  ui/app.py                Streamlit UI (presentation only), launched by `tr-text-preprocess ui`
+  ui/helpers.py            pure UI helpers (no streamlit import), unit tested
 tests/                     pytest suite
 data/                      raw inputs (git-ignored)
 out/                       outputs (git-ignored)
@@ -49,11 +54,12 @@ out/                       outputs (git-ignored)
 ## Setup & commands
 ```bash
 python -m venv .venv
-.venv/bin/pip install -e '.[dev]'
-.venv/bin/pytest -q                       # tests
+.venv/bin/pip install -e '.[dev]'         # dev includes streamlit for UI tests
+.venv/bin/pytest -q                       # tests (UI tests use streamlit AppTest)
 .venv/bin/ruff check src tests            # lint
 .venv/bin/tr-text-preprocess inspect "data/nlp-weak labeled/tr_offensive_raw.csv"
 .venv/bin/tr-text-preprocess run -i "data/nlp-weak labeled/tr_offensive_raw.csv" -c config/default.yaml
+.venv/bin/tr-text-preprocess ui           # local web UI on 127.0.0.1:8501
 ```
 
 ## Data notes

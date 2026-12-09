@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import logging
+import os
+import subprocess
 import sys
+from pathlib import Path
 
 from tr_text_preprocessing import __version__
 from tr_text_preprocessing.config import load_config
@@ -41,6 +45,48 @@ def _cmd_inspect(args: argparse.Namespace) -> int:
     return 0
 
 
+def _open_browser_when_ready(url: str, timeout: float = 30.0) -> None:
+    """Poll Streamlit's health endpoint, then open the UI in the default browser."""
+    import time
+    import urllib.request
+    import webbrowser
+
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with urllib.request.urlopen(f"{url}/_stcore/health", timeout=1) as resp:
+                if resp.status == 200:
+                    webbrowser.open(url)
+                    return
+        except OSError:
+            time.sleep(0.3)
+
+
+def _cmd_ui(args: argparse.Namespace) -> int:
+    if importlib.util.find_spec("streamlit") is None:
+        print("streamlit is not installed. Install the UI extra:\n"
+              "  .venv/bin/pip install -e '.[ui]'", file=sys.stderr)
+        return 1
+    app = Path(__file__).parent / "ui" / "app.py"
+    url = f"http://127.0.0.1:{args.port}"
+    env = {**os.environ, "TR_TEXT_PREPROCESSING_ROOT": str(Path(args.root).resolve())}
+    cmd = [sys.executable, "-m", "streamlit", "run", str(app),
+           "--server.address", "127.0.0.1",          # local only: data stays on this machine
+           "--server.port", str(args.port),
+           "--browser.gatherUsageStats", "false",    # no telemetry
+           # headless: skips Streamlit's first-run interactive e-mail prompt (it would block
+           # startup); we open the browser ourselves below.
+           "--server.headless", "true"]
+    print(f"UI on {url}  (Ctrl+C to stop)", flush=True)
+    if not args.no_browser:
+        import threading
+        threading.Thread(target=_open_browser_when_ready, args=(url,), daemon=True).start()
+    try:
+        return subprocess.call(cmd, env=env, stdin=subprocess.DEVNULL)
+    except KeyboardInterrupt:
+        return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="tr-text-preprocess",
                                 description="Turkish text (NLP) preprocessing pipeline")
@@ -60,6 +106,12 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--no-near-dedup", action="store_true")
     r.add_argument("-q", "--quiet", action="store_true", help="hide progress bars")
     r.set_defaults(func=_cmd_run)
+
+    u = sub.add_parser("ui", help="open the local web UI (Streamlit, 127.0.0.1 only)")
+    u.add_argument("--port", type=int, default=8501)
+    u.add_argument("--root", default=".", help="project root holding data/ out/ config/")
+    u.add_argument("--no-browser", action="store_true", help="don't open a browser tab")
+    u.set_defaults(func=_cmd_ui)
 
     i = sub.add_parser("inspect", help="show columns / emptiness of an input")
     i.add_argument("input")
