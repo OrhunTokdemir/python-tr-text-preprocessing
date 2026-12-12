@@ -6,13 +6,17 @@ To add a format, write ``_read_<ext>(path, **opts)`` and register it in ``_READE
 
 from __future__ import annotations
 
+import codecs
 import csv
 import json
+import logging
 import sys
 from collections.abc import Callable
 from pathlib import Path
 
 import pandas as pd
+
+log = logging.getLogger(__name__)
 
 csv.field_size_limit(min(sys.maxsize, 2**31 - 1))
 
@@ -20,13 +24,20 @@ _ENCODINGS = ("utf-8-sig", "utf-8", "cp1254", "iso-8859-9", "latin-1")  # cp1254
 
 
 def _detect_encoding(path: Path, candidates: tuple[str, ...] = _ENCODINGS) -> str:
-    sample = path.read_bytes()[: 1 << 20]
+    with path.open("rb") as fh:
+        sample = fh.read(1 << 20)
+        truncated = bool(fh.read(1))
     for enc in candidates:
         try:
-            sample.decode(enc)
-            return enc
+            # Incremental decode with final=False: the 1 MiB cut may split a multibyte
+            # UTF-8 char (ç, ş, ğ, ı ...); that trailing fragment must not count as an error,
+            # otherwise a valid UTF-8 file falls through to iso-8859-9 and becomes mojibake.
+            codecs.getincrementaldecoder(enc)().decode(sample, final=not truncated)
         except UnicodeDecodeError:
             continue
+        if enc not in ("utf-8-sig", "utf-8"):
+            log.warning("%s: not valid UTF-8, reading as %s", path.name, enc)
+        return enc
     return "latin-1"
 
 

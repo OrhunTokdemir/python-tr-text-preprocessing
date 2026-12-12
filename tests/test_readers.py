@@ -50,3 +50,24 @@ def test_unsupported(tmp_path):
     p.write_text("x")
     with pytest.raises(ValueError):
         read_any(p)
+
+
+def test_utf8_multibyte_char_split_at_sample_boundary(tmp_path):
+    from tr_text_preprocessing.io.readers import _detect_encoding
+
+    head = "text\n"
+    pad = "a" * ((1 << 20) - 1 - len(head))  # 'ş' starts at byte (1<<20)-1 -> split by sample cut
+    p = tmp_path / "big.csv"
+    p.write_bytes(f"{head}{pad}ş\nçok güzel ığüşöç\n".encode())
+    assert _detect_encoding(p) in ("utf-8-sig", "utf-8")
+    df = read_any(p)
+    assert df["text"].iloc[-1] == "çok güzel ığüşöç"
+    assert df["text"].iloc[0].endswith("ş")
+
+
+def test_cp1254_still_detected(tmp_path):
+    from tr_text_preprocessing.io.readers import _detect_encoding
+
+    p = tmp_path / "x.csv"
+    p.write_bytes("text\nığüşöç İstanbul\n".encode("cp1254"))
+    assert _detect_encoding(p) == "cp1254"
