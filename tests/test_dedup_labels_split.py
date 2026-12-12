@@ -96,3 +96,11 @@ def test_split_ratios_stratified_and_groups():
     assert not (seen[0] & seen[1] or seen[0] & seen[2] or seen[1] & seen[2])
     again = split_frame(df, SplitConfig())
     assert again["test"].equals(parts["test"])  # deterministic with seed
+
+
+def test_category_slug_is_turkish_aware():
+    from tr_text_preprocessing.labels import _slug
+
+    assert _slug("İftira") == "iftira"
+    assert _slug("IRKÇILIK") == "ırkçılık"
+    assert _slug(" Nefret Söylemi ") == "nefret_söylemi"

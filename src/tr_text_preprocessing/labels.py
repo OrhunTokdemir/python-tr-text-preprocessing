@@ -7,10 +7,12 @@ import re
 import pandas as pd
 
 from tr_text_preprocessing.config import LabelConfig
+from tr_text_preprocessing.text.turkish import tr_lower
 
 
 def _slug(name: str) -> str:
-    return re.sub(r"\W+", "_", name.strip().lower()).strip("_")
+    """Column-safe category name; Turkish-aware so ``İftira`` -> ``iftira``, not ``i_ftira``."""
+    return re.sub(r"\W+", "_", tr_lower(name.strip())).strip("_")
 
 
 def add_labels(df: pd.DataFrame, cfg: LabelConfig) -> tuple[pd.DataFrame, dict]:
